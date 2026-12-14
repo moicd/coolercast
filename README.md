@@ -115,10 +115,10 @@ frequency from the Windows performance counters or Linux cpufreq.
 | GPU | Windows | Linux |
 |---|---|---|
 | NVIDIA | NVML (from the driver): all values | `nvidia-smi` (proprietary driver), or the `nouveau` sensors |
-| AMD | Temperature, usage and clock from the Windows graphics kernel (as in Task Manager); no power | All values from `amdgpu` |
-| Intel | As AMD | Clock, plus temperature and power on discrete cards; no usage |
+| AMD | ADL (from the driver): all values, falling back to the Windows graphics kernel (no power) | All values from `amdgpu` |
+| Intel | Temperature, usage and clock from the Windows graphics kernel (as in Task Manager); no power | Clock, plus temperature and power on discrete cards; no usage |
 
-The AMD path on Windows is tested with a Radeon RX 550; the rest is untested.
+The AMD path on Windows is tested with a Radeon RX 550 (D3DKMT) and a Radeon RX 7800 XT (ADL); the rest is untested.
 
 ## Install on Windows
 

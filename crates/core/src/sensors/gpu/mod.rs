@@ -1,8 +1,9 @@
 //! GPU sensors: temperature, usage, power and core clock of the main graphics card, for NVIDIA,
 //! AMD and Intel. Only opened while a connected display shows GPU values.
 //!
-//! - Windows: NVML (`nvml.dll`, shipped with the NVIDIA driver) for NVIDIA cards; for the others
-//!   the vendor-neutral D3DKMT performance data Task Manager uses, plus the `GPU Engine` counters.
+//! - Windows: NVML (`nvml.dll`) for NVIDIA cards and ADL (`atiadlxx.dll`) for AMD cards, both
+//!   shipped with the graphics driver; for the others (or as a fallback) the vendor-neutral
+//!   D3DKMT performance data Task Manager uses, plus the `GPU Engine` counters.
 //! - Linux: the `amdgpu`, `i915`/`xe` and `nouveau` sysfs files, and `nvidia-smi` for the
 //!   proprietary NVIDIA driver.
 
@@ -11,6 +12,8 @@ mod linux;
 #[cfg(target_os = "linux")]
 pub use linux::Gpu;
 
+#[cfg(windows)]
+mod adl;
 #[cfg(windows)]
 mod nvml;
 #[cfg(windows)]
