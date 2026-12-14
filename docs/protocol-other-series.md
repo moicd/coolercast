@@ -2,7 +2,7 @@
 
 Protocols of the displays supported besides the AK series ([protocol-ak-series.md](protocol-ak-series.md)).
 They are implemented from the community mapping tables listed under [Sources](#sources). Only the
-LD series (`3633:000A`) and the CH690 DIGITAL have been tested on real hardware so far. Reports from owners are welcome.
+LD series (`3633:000A`), the CH270 DIGITAL and the CH690 DIGITAL have been tested on real hardware so far. Reports from owners are welcome.
 
 | USB ID | Model | Family |
 |---|---|---|
@@ -133,8 +133,8 @@ vendor-neutral way to read them.
 
 The CH690 DIGITAL declares four output reports (`16`, `2`, `3` and `4`) and Windows lists `2` first.
 The display ignores frames sent with report ID `2` and shows those sent with `16`, which is the one
-CoolerCast picks. Tested on a CH690 DIGITAL: both the CPU page (`2`) and the GPU page (`4`) show
-their values.
+CoolerCast picks. Tested on both a CH270 DIGITAL (`3633:0016`, `CH270-DIGITAL`, report ID `16`) and
+a CH690 DIGITAL (`3633:001B`): both the CPU page (`2`) and the GPU page (`4`) show their values.
 
 ## CH510 MESH DIGITAL
 
@@ -159,8 +159,8 @@ The framed displays and the LS power mode need the CPU power, the AK500/AK620 PR
 | CPU power | RAPL package energy through PawnIO: Intel MSR `0x611` (unit `0x606`), AMD MSR `0xC001029B` (unit `0xC0010299`). Energy unit = 1/2^ESU J, ESU = bits 12:8 of the unit register; the counter is 32 bits wide and wraps. | `/sys/class/powercap/intel-rapl:0/energy_uj` (µJ), wrapping at `max_energy_range_uj`. Readable by root only. |
 | CPU frequency | PDH: `\Processor Information(_Total)\Processor Frequency` × `% Processor Performance` / 100 | Average of `/sys/devices/system/cpu/cpu*/cpufreq/scaling_cur_freq` (kHz) |
 | GPU, NVIDIA | NVML (`nvml.dll` from the driver): temperature, utilization, power, graphics clock | Proprietary driver: `nvidia-smi --query-gpu=... -lms 1000`, one long-lived process. `nouveau`: hwmon temperature and power |
-| GPU, AMD | D3DKMT adapter and node performance data (temperature, engine clock) and the `\GPU Engine(*)\Utilization Percentage` counters (usage of the busiest engine, as Task Manager shows it). No power: D3DKMT reports it as a share of the board limit | `amdgpu`: `gpu_busy_percent`, hwmon `temp1_input`, `power1_average` or `power1_input`, `freq1_input` |
-| GPU, Intel | As AMD | `i915`/`xe`: GT clock (`gt_act_freq_mhz` or `tile0/gt0/freq0/act_freq`), hwmon temperature and energy on discrete cards. No usage |
+| GPU, AMD | ADL2 (`atiadlxx.dll` from the driver): `ADL2_New_QueryPMLogData_Get` for temperature, usage, board/ASIC/GFX power and core clock, with `ADL2_Overdrive6_CurrentPower_Get` as a power fallback. Falls back to D3DKMT + PDH (no power) when ADL or PMLog is unavailable | `amdgpu`: `gpu_busy_percent`, hwmon `temp1_input`, `power1_average` or `power1_input`, `freq1_input` |
+| GPU, Intel | D3DKMT adapter and node performance data (temperature, engine clock) and the `\GPU Engine(*)\Utilization Percentage` counters (usage of the busiest engine, as Task Manager shows it). No power: D3DKMT reports it as a share of the board limit | `i915`/`xe`: GT clock (`gt_act_freq_mhz` or `tile0/gt0/freq0/act_freq`), hwmon temperature and energy on discrete cards. No usage |
 
 With several GPUs, CoolerCast uses a discrete NVIDIA or AMD card before an Intel one (and, on
 Linux, the one with the most video memory). Virtual display adapters are skipped.
@@ -190,5 +190,7 @@ refresh after start-up has no power value (sent as 0).
   `AMDFamily17` modules.
 - GPU: Microsoft's [`D3DKMT_ADAPTER_PERFDATA`](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/d3dkmthk/ns-d3dkmthk-_d3dkmt_adapter_perfdata)
   and [`D3DKMT_NODE_PERFDATA`](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/d3dkmthk/ns-d3dkmthk-_d3dkmt_node_perfdata)
-  reference, NVIDIA's NVML API reference, and the kernel documentation of the
+  reference, NVIDIA's NVML API reference, AMD's MIT-licensed
+  [Display Library](https://github.com/GPUOpen-LibrariesAndSDKs/display-library) headers
+  (`adl_defines.h`, `adl_structures.h`, `adl_sdk.h`), and the kernel documentation of the
   [amdgpu](https://docs.kernel.org/gpu/amdgpu/thermal.html) sysfs files.

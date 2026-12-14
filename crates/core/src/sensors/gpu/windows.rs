@@ -2,14 +2,16 @@
 //!
 //! The adapter is picked with D3DKMT (`gdi32.dll`, loaded at runtime): hardware render adapters
 //! only, so virtual displays and the Basic Render Driver are skipped, discrete vendors first.
-//! NVIDIA cards are read through NVML. Other cards use the per-adapter performance data that
-//! WDDM 2.4+ drivers report (temperature, engine clock) and the `GPU Engine` PDH counters for
-//! the usage, computed like Task Manager: the busiest engine. Their power is only reported as a
-//! percentage of the board limit, so it is not available in watts.
+//! NVIDIA cards are read through NVML and AMD cards through ADL (`atiadlxx.dll`). Other cards
+//! (and AMD cards without ADL PMLog support) use the per-adapter performance data that WDDM 2.4+
+//! drivers report (temperature, engine clock) and the `GPU Engine` PDH counters for the usage,
+//! computed like Task Manager: the busiest engine. Their power is only reported as a percentage of
+//! the board limit, so it is not available in watts.
 
 use std::ffi::c_void;
 use std::io;
 
+use super::adl::Adl;
 use super::nvml::Nvml;
 use super::{Values, Vendor};
 use crate::sensors::pdh::{Counter, Query};
@@ -172,6 +174,7 @@ impl Kmt {
 struct Candidate {
     info: AdapterInfo,
     vendor: Vendor,
+    device_id: u32,
     integrated: bool,
     name: String,
 }
@@ -184,6 +187,7 @@ pub struct Gpu {
 
 enum Backend {
     Nvml(Nvml),
+    Adl(Adl),
     Kmt {
         kmt: Kmt,
         adapter: u32,
@@ -204,6 +208,15 @@ impl Gpu {
                 backend: Backend::Nvml(nvml),
             });
         }
+        if best.vendor == Vendor::Amd
+            && let Ok(adl) = Adl::open(best.device_id)
+        {
+            kmt.close(best.info.handle);
+            return Ok(Self {
+                name: adl.name().unwrap_or(best.name),
+                backend: Backend::Adl(adl),
+            });
+        }
         // Without PDH the temperature and clock still work.
         let usage = EngineUsage::open(best.info.luid).ok();
         let mut gpu = Self {
@@ -221,6 +234,7 @@ impl Gpu {
     pub fn read(&mut self) -> io::Result<Values> {
         match &mut self.backend {
             Backend::Nvml(nvml) => Ok(nvml.read()),
+            Backend::Adl(adl) => Ok(adl.read()),
             Backend::Kmt {
                 kmt,
                 adapter,
@@ -253,6 +267,7 @@ impl Gpu {
     pub fn source(&self) -> &'static str {
         match self.backend {
             Backend::Nvml(_) => "NVML",
+            Backend::Adl(_) => "ADL",
             Backend::Kmt { .. } => "D3DKMT performance data and PDH GPU Engine",
         }
     }
@@ -320,6 +335,7 @@ fn describe(kmt: &Kmt, info: AdapterInfo) -> Option<Candidate> {
     Some(Candidate {
         info,
         vendor: Vendor::from_pci_id(ids.vendor),
+        device_id: ids.device,
         integrated: flags & HYBRID_INTEGRATED != 0,
         name,
     })
