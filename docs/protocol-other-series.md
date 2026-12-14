@@ -2,7 +2,7 @@
 
 Protocols of the displays supported besides the AK series ([protocol-ak-series.md](protocol-ak-series.md)).
 They are implemented from the community mapping tables listed under [Sources](#sources). Only the
-LD series (`3633:000A`) and the CH690 DIGITAL have been tested on real hardware so far. Reports from owners are welcome.
+LD series (`3633:000A`), the CH270 DIGITAL and the CH690 DIGITAL have been tested on real hardware so far. Reports from owners are welcome.
 
 | USB ID | Model | Family |
 |---|---|---|
@@ -133,8 +133,8 @@ vendor-neutral way to read them.
 
 The CH690 DIGITAL declares four output reports (`16`, `2`, `3` and `4`) and Windows lists `2` first.
 The display ignores frames sent with report ID `2` and shows those sent with `16`, which is the one
-CoolerCast picks. Tested on a CH690 DIGITAL: both the CPU page (`2`) and the GPU page (`4`) show
-their values.
+CoolerCast picks. Tested on both a CH270 DIGITAL (`3633:0016`, `CH270-DIGITAL`, report ID `16`) and
+a CH690 DIGITAL (`3633:001B`): both the CPU page (`2`) and the GPU page (`4`) show their values.
 
 ## CH510 MESH DIGITAL
 

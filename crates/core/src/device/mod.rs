@@ -126,7 +126,10 @@ pub const MODELS: &[Model] = &[
     deepcool(0x0012, "AK620 DIGITAL PRO", Family::Ak620Pro),
     deepcool(0x0013, "CH170 DIGITAL", Family::ChGen2),
     deepcool(0x0015, "CH360 DIGITAL", Family::ChSeries),
-    deepcool(0x0016, "CH270 DIGITAL", Family::ChGen2),
+    Model {
+        experimental: false,
+        ..deepcool(0x0016, "CH270 DIGITAL", Family::ChGen2)
+    },
     Model {
         experimental: false,
         ..deepcool(0x001B, "CH690 DIGITAL", Family::ChGen2)
@@ -461,6 +464,7 @@ mod tests {
         assert_eq!(model(DEEPCOOL_VID, 0x1100), None);
         assert!(!model(DEEPCOOL_VID, 1).unwrap().experimental);
         assert!(model(DEEPCOOL_VID, 0x10).unwrap().experimental);
+        assert!(!model(DEEPCOOL_VID, 0x16).unwrap().experimental);
         assert!(!model(DEEPCOOL_VID, 0x1B).unwrap().experimental);
     }
 
